@@ -28,6 +28,11 @@
     else app.phase = 'locked';
   });
 
+  // Farbschema: aus den Daten, vor dem Entsperren aus der Konfiguration.
+  $effect(() => {
+    document.documentElement.dataset.theme = app.data?.settings.theme ?? app.config?.theme ?? 'salbei';
+  });
+
   // Jede Änderung an den Daten wird automatisch gespeichert.
   $effect(() => {
     if (app.phase === 'ready' && app.data) changed(JSON.stringify(app.data));

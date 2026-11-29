@@ -78,7 +78,7 @@
 
   <div class="foot">
     {#if timer.running || timer.finished}
-      <button class="timer" class:done={timer.finished} title="Zum Timer" onclick={() => goTo('unterricht')}>
+      <button class="timer" class:done={timer.finished} title="Zum Timer" onclick={() => ((app.jump = { tool: 'timer' }), goTo('unterricht'))}>
         <TimerIcon size={18} strokeWidth={1.75} />
         {timer.finished ? 'Zeit ist um' : timer.mode === 'stoppuhr' ? mmss(timer.elapsed) : mmss(timer.remaining)}
       </button>
@@ -148,7 +148,7 @@
     flex: none;
   }
   button:hover {
-    background: #eaece8;
+    background: var(--side-hover);
   }
   button:disabled {
     opacity: 0.4;

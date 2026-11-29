@@ -3,7 +3,10 @@
   import Check from '@lucide/svelte/icons/check';
   import { app } from '../lib/store.svelte.js';
   import { currentClass, studentsOf } from '../lib/classes.js';
-  import { entriesOf, entriesOfClass, entryLabel, quickMark, markAllTransferred } from '../lib/oral.js';
+  import Keyboard from '@lucide/svelte/icons/keyboard';
+  import { tick } from 'svelte';
+  import { entriesOf, entriesOfClass, entryLabel, quickMark, markAllTransferred, KINDS, commitQuick, quickText } from '../lib/oral.js';
+  import { today } from '../lib/dates.js';
   import { fmtShort } from '../lib/dates.js';
   import ClassPicker from '../components/ClassPicker.svelte';
   import OralDialog from '../components/OralDialog.svelte';
@@ -17,6 +20,34 @@
   const klass = $derived(currentClass());
   const students = $derived(klass ? studentsOf(klass.id) : []);
   const open = $derived(klass ? entriesOfClass(klass.id).filter((o) => !o.transferred).length : 0);
+
+  // Schnelleingabe: Art einmal wählen, dann Note tippen und mit Tab weiter.
+  let round = $state(null); // { kind, label, date, ids: { studentId → Eintrag } }
+  let inputs = $state({});
+  let invalid = $state({});
+
+  async function startRound() {
+    round = { kind: 'RF', label: '', date: today(), ids: {} };
+    inputs = {};
+    invalid = {};
+    await tick();
+    document.querySelector('.qin')?.focus();
+  }
+
+  function commit(s) {
+    invalid[s.id] = !commitQuick(round, s, inputs[s.id] ?? '');
+  }
+
+  function onQuickKey(e, i) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const all = [...document.querySelectorAll('.qin')];
+      (all[i + 1] ?? all[i]).focus();
+    } else if (e.key === 'Escape') round = null;
+  }
+
+  const roundEntry = (s) => app.data.oral.find((o) => o.id === round?.ids[s.id]);
+
 </script>
 
 {#if !klass}
@@ -38,29 +69,60 @@
     </div>
   </header>
 
+  {#if round}
+    <div class="roundbar">
+      <strong>Schnelleingabe</strong>
+      <div class="seg">
+        {#each KINDS as k}
+          <button class:on={round.kind === k.id} title={k.hint} onclick={() => (round.kind = k.id)}>{k.label}</button>
+        {/each}
+      </div>
+      {#if round.kind === 'Frei'}<input class="lbl" type="text" aria-label="Bezeichnung" placeholder="Bezeichnung" bind:value={round.label} />{/if}
+      <input class="date" type="date" aria-label="Datum" bind:value={round.date} />
+      <span class="muted small hint">Note eintippen (z. B. 3, 2+, 4−), mit Tab oder Enter weiter</span>
+      <button class="btn primary" onclick={() => (round = null)}>Fertig</button>
+    </div>
+  {/if}
+
   <div class="toolbar">
     <label class="check"><input type="checkbox" bind:checked={onlyOpen} /> Nur nicht übertragene zeigen</label>
+    <span class="tb">
+      {#if !round}<button class="btn" onclick={startRound} title="Für die ganze Klasse: Art einmal wählen, dann Noten per Tastatur"><Keyboard size={17} /> Schnelleingabe</button>{/if}
     {#if open}
-      <span class="tb">
       <button class="btn primary" onclick={() => (dialog = { kind: 'transfer' })}><ListChecks size={17} /> Übertragen …</button>
       <button class="btn" onclick={() => (dialog = { kind: 'all' })}><Check size={17} /> Alle als übertragen markieren</button>
-      </span>
     {/if}
+    </span>
   </div>
 
   {#if students.length === 0}
     <div class="empty"><p>In {klass.name} sind noch keine Schüler eingetragen.</p></div>
   {:else}
     <ul class="rows">
-      {#each students as s (s.id)}
-        {@const list = entriesOf(s.id).filter((o) => !onlyOpen || !o.transferred)}
-        <li>
-          <button class="name" onclick={() => (dialog = { kind: 'entry', student: s })}>
+      {#each students as s, i (s.id)}
+        {@const list = entriesOf(s.id).filter((o) => !onlyOpen || !o.transferred).filter((o) => o.id !== round?.ids[s.id])}
+        <li class:quickrow={round}>
+          {#if round}
+            <input
+              class="qin"
+              class:bad={invalid[s.id]}
+              type="text"
+              maxlength="3"
+              aria-label="Note für {s.firstName} {s.lastName}"
+              value={inputs[s.id] ?? quickText(roundEntry(s))}
+              oninput={(e) => (inputs[s.id] = e.currentTarget.value)}
+              onchange={() => commit(s)}
+              onkeydown={(e) => onQuickKey(e, i)}
+              onfocus={(e) => e.currentTarget.select()}
+            />
+          {/if}
+          <button class="name" tabindex={round ? -1 : 0} onclick={(e) => (round ? e.currentTarget.parentElement.querySelector('.qin').focus() : (dialog = { kind: 'entry', student: s }))}>
             <strong>{s.lastName}</strong>{s.firstName ? `, ${s.firstName}` : ''}
           </button>
           <div class="chips">
             {#each list as o (o.id)}
               <button
+                tabindex={round ? -1 : 0}
                 class="chip"
                 class:done={o.transferred}
                 title="{fmtShort(o.date)}{o.note ? ' · ' + o.note : ''}{o.transferred ? ' · übertragen' : ''}"
@@ -70,7 +132,7 @@
               </button>
             {/each}
           </div>
-          <div class="quick">
+          <div class="quick" class:hidden={round}>
             <button class="btn icon q" title="Mitarbeit +" onclick={() => quickMark(s, '+')}>+</button>
             <button class="btn icon q" title="Mitarbeit −" onclick={() => quickMark(s, '−')}>−</button>
             <button class="btn small-btn" title="Eintrag mit Note oder Bemerkung" aria-label="Eintrag hinzufügen" onclick={() => (dialog = { kind: 'entry', student: s })}>
@@ -120,6 +182,70 @@
     margin-bottom: 0.8rem;
     max-width: 1000px;
     min-height: 2.4rem;
+  }
+  .roundbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    padding: 0.7rem 0.9rem;
+    margin-bottom: 0.9rem;
+    max-width: 1000px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, white);
+  }
+  .roundbar .seg {
+    display: flex;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .roundbar .seg button {
+    border: none;
+    background: #fff;
+    padding: 0.35rem 0.75rem;
+    font-weight: 600;
+  }
+  .roundbar .seg button + button {
+    border-left: 1px solid var(--line-strong);
+  }
+  .roundbar .seg button.on {
+    background: var(--accent);
+    color: #fff;
+  }
+  .roundbar .lbl {
+    width: 160px;
+    padding: 0.35rem 0.6rem;
+  }
+  .roundbar .date {
+    font: inherit;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+  }
+  .roundbar .hint {
+    margin-right: auto;
+  }
+  .rows li.quickrow {
+    grid-template-columns: 64px 230px 1fr auto;
+  }
+  .qin {
+    width: 52px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 0.3rem;
+  }
+  .qin:focus {
+    background: var(--accent-soft);
+  }
+  .qin.bad {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .quick.hidden {
+    visibility: hidden;
   }
   .tb {
     display: flex;

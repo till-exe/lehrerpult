@@ -129,7 +129,7 @@
     gap: 1.25rem;
   }
   .earlier {
-    border-color: #ecd9bd;
+    border-color: color-mix(in srgb, var(--warn) 25%, white);
     background: var(--warn-soft);
   }
   .earlier .card-head {

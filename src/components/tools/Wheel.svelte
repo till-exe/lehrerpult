@@ -8,7 +8,9 @@
   import Absent from './Absent.svelte';
   import Modal from '../Modal.svelte';
 
-  const TONES = ['#2e6e61', '#4b8a7c', '#3d5f78', '#5d7f96'];
+  // Farben aus dem gewählten Farbschema
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const tones = () => ['--wheel-1', '--wheel-2', '--wheel-3', '--wheel-4'].map(css);
 
   const klass = $derived(currentClass());
   const classId = $derived(klass?.id ?? null);
@@ -60,13 +62,14 @@
     ctx.clearRect(0, 0, size, size);
     const n = pool.length;
     if (n === 0) {
-      ctx.fillStyle = '#f5f6f3';
+      ctx.fillStyle = css('--bg-side');
       ctx.beginPath();
       ctx.arc(c, c, r, 0, Math.PI * 2);
       ctx.fill();
       return;
     }
     const seg = (Math.PI * 2) / n;
+    const TONES = tones();
     const font = Math.max(18, Math.min(46, 900 / Math.max(n, 6)));
     pool.forEach((item, i) => {
       const a0 = rot + i * seg;

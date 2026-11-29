@@ -36,3 +36,35 @@ export function deleteOral(id) {
 export function markAllTransferred(classId) {
   for (const o of app.data.oral) if (o.classId === classId) o.transferred = true;
 }
+
+// ---------- Schnelleingabe für die ganze Klasse ----------
+
+// "3", "2+", "4-", "+" oder "−" → { grade, mark }; sonst null.
+export function parseQuick(text) {
+  const t = text.trim().replace(/[-–]/g, '−');
+  const m = t.match(/^([1-6])?\s*([+−])?$/);
+  if (!t || !m || (!m[1] && !m[2])) return null;
+  return { grade: m[1] ?? null, mark: m[2] ?? null };
+}
+
+export const quickText = (o) => (o ? `${o.grade ?? ''}${o.mark ?? ''}` : '');
+
+// Legt den Eintrag der Runde an, ändert oder löscht ihn (leere Eingabe).
+export function commitQuick(round, student, text) {
+  const existing = app.data.oral.find((o) => o.id === round.ids[student.id]);
+  const parsed = parseQuick(text);
+  if (!parsed) {
+    if (!text.trim() && existing) {
+      deleteOral(existing.id);
+      delete round.ids[student.id];
+    }
+    return !text.trim();
+  }
+  if (existing) Object.assign(existing, parsed);
+  else {
+    const id = uid();
+    app.data.oral.push({ id, classId: student.classId, studentId: student.id, date: round.date, kind: round.kind, label: round.kind === 'Frei' ? round.label.trim() : '', note: '', transferred: false, ...parsed });
+    round.ids[student.id] = id;
+  }
+  return true;
+}

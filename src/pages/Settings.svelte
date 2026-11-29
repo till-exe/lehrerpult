@@ -42,6 +42,16 @@
     api.installUpdate();
   }
 
+  const THEMES = [
+    { id: 'salbei', label: 'Salbei', colors: ['#3b7a6b', '#e8b66a', '#f3f6f2'] },
+    { id: 'meer', label: 'Meer', colors: ['#2f6690', '#f0a35e', '#f2f5f9'] },
+    { id: 'sand', label: 'Sand', colors: ['#b0563b', '#6e9a8b', '#f7f2eb'] },
+  ];
+  function setTheme(id) {
+    app.data.settings.theme = id;
+    setConfig({ theme: id });
+  }
+
   async function refresh() {
     const res = await api.listBackups();
     backups = res.items ?? [];
@@ -186,6 +196,18 @@
       </select>
     </label>
 
+    <div class="field">
+      Farbschema
+      <div class="themes">
+        {#each THEMES as t}
+          <button class="theme" class:on={(app.data.settings.theme ?? 'salbei') === t.id} onclick={() => setTheme(t.id)}>
+            <span class="sw" style:background={t.colors[0]}></span><span class="sw" style:background={t.colors[1]}></span><span class="sw" style:background={t.colors[2]}></span>
+            {t.label}
+          </button>
+        {/each}
+      </div>
+    </div>
+
     <label class="field inline">
       Stunden auf der Startseite
       <select value={app.data.settings.lessonsFolded ? 'zu' : 'auf'} onchange={(e) => (app.data.settings.lessonsFolded = e.currentTarget.value === 'zu')}>
@@ -313,6 +335,34 @@
   }
   .field.inline select {
     max-width: 340px;
+  }
+  .themes {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .theme {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.45rem 0.8rem 0.45rem 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    font-weight: 500;
+  }
+  .theme.on {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .sw {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .sw:last-of-type {
+    margin-right: 0.4rem;
   }
   .buttons {
     display: flex;

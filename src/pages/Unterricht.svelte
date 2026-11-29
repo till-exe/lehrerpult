@@ -4,9 +4,11 @@
   import Random from '../components/tools/Random.svelte';
   import Noise from '../components/tools/Noise.svelte';
   import Qr from '../components/tools/Qr.svelte';
+  import Slides from '../components/tools/Slides.svelte';
   import ClassPicker from '../components/ClassPicker.svelte';
 
   const TOOLS = [
+    { id: 'folien', label: 'Folien', view: Slides },
     { id: 'timer', label: 'Timer', view: Timer },
     { id: 'rad', label: 'Glücksrad', view: Wheel, usesClass: true },
     { id: 'zufall', label: 'Zufall & Gruppen', view: Random, usesClass: true },
@@ -14,7 +16,9 @@
     { id: 'qr', label: 'QR-Code', view: Qr },
   ];
 
-  let tool = $state('timer');
+  import { app } from '../lib/store.svelte.js';
+  let tool = $state(app.jump?.tool ?? 'folien');
+  if (app.jump?.tool) app.jump = null;
   const current = $derived(TOOLS.find((t) => t.id === tool));
 </script>
 
