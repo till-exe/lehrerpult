@@ -8,30 +8,45 @@
   <ellipse cx="200" cy="268" rx="170" ry="16" fill="var(--accent-soft)" />
 
   {#if kind === 'start'}
-    <!-- Schreibtisch -->
-    <rect x="50" y="150" width="300" height="18" rx="7" fill="var(--accent)" />
-    <rect x="72" y="168" width="14" height="96" rx="5" fill="var(--accent)" opacity="0.85" />
-    <rect x="314" y="168" width="14" height="96" rx="5" fill="var(--accent)" opacity="0.85" />
-    <!-- Bücherstapel -->
-    <rect x="78" y="128" width="96" height="22" rx="4" fill="var(--accent-2)" />
-    <rect x="84" y="108" width="86" height="20" rx="4" fill="var(--wheel-4)" />
-    <rect x="90" y="134" width="70" height="3" rx="1.5" fill="#fff" opacity="0.6" />
-    <rect x="96" y="113" width="62" height="3" rx="1.5" fill="#fff" opacity="0.6" />
+    <!-- Schreibtisch, leicht von oben gesehen -->
+    <path d="M78 150 H322 L356 214 H44 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" />
+    <rect x="40" y="212" width="320" height="16" rx="5" fill="var(--accent)" />
+    <rect x="60" y="228" width="14" height="40" rx="4" fill="var(--accent)" opacity="0.85" />
+    <rect x="326" y="228" width="14" height="40" rx="4" fill="var(--accent)" opacity="0.85" />
+
+    <!-- Buch, geschlossen -->
+    <g transform="rotate(-7 118 182)">
+      <rect x="82" y="160" width="72" height="46" rx="4" fill="var(--accent-2)" />
+      <rect x="82" y="160" width="12" height="46" rx="3" fill="var(--text)" opacity="0.18" />
+      <rect x="102" y="170" width="40" height="5" rx="2.5" fill="#fff" opacity="0.75" />
+      <rect x="102" y="180" width="28" height="4" rx="2" fill="#fff" opacity="0.55" />
+    </g>
+
     <!-- Heft, aufgeschlagen -->
-    <path d="M186 148 L192 120 Q212 114 232 122 L232 148 Z" fill="#fff" stroke="var(--line-strong)" stroke-width="2.5" stroke-linejoin="round" />
-    <path d="M278 148 L272 120 Q252 114 232 122 L232 148 Z" fill="#fff" stroke="var(--line-strong)" stroke-width="2.5" stroke-linejoin="round" />
-    <path d="M198 130 h26 M197 138 h27 M240 130 h26 M240 138 h27" stroke="var(--accent-soft)" stroke-width="3" stroke-linecap="round" />
-    <!-- Stift -->
-    <rect x="200" y="140" width="62" height="7" rx="3.5" fill="var(--accent-2)" transform="rotate(-14 231 143)" />
-    <path d="M258 128 l10 -3 -6 8 z" fill="var(--text)" transform="rotate(-14 231 143)" opacity="0.8" />
-    <!-- Stiftebecher -->
-    <rect x="292" y="106" width="20" height="58" rx="2" fill="var(--accent-2)" transform="rotate(-8 302 135)" />
-    <rect x="304" y="100" width="6" height="58" rx="2" fill="var(--wheel-4)" transform="rotate(10 307 130)" />
-    <rect x="290" y="114" width="40" height="36" rx="8" fill="var(--accent-2-soft)" stroke="var(--accent-2)" stroke-width="3" />
-    <!-- kleiner Stern -->
-    <path d="M335 60 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="var(--accent-2)" opacity="0.8" />
-    <circle cx="70" cy="70" r="6" fill="var(--accent)" opacity="0.25" />
-    <circle cx="100" cy="48" r="4" fill="var(--accent-2)" opacity="0.5" />
+    <g transform="rotate(3 212 182)">
+      <rect x="168" y="160" width="88" height="46" rx="3" fill="#fff" stroke="var(--line-strong)" stroke-width="2" />
+      <line x1="212" y1="160" x2="212" y2="206" stroke="var(--line-strong)" stroke-width="2" />
+      <path d="M176 172 h28 M176 181 h28 M176 190 h20 M220 172 h28 M220 181 h22" stroke="var(--wheel-4)" stroke-width="2.5" stroke-linecap="round" opacity="0.45" />
+    </g>
+
+    <!-- Zwei Stifte -->
+    <g transform="rotate(-18 300 178)">
+      <rect x="272" y="170" width="50" height="8" rx="2" fill="var(--wheel-4)" />
+      <rect x="266" y="170" width="8" height="8" rx="2" fill="var(--accent-2-soft)" stroke="var(--accent-2)" stroke-width="1.5" />
+      <path d="M322 170 L334 174 L322 178 Z" fill="#f1dcc0" />
+      <path d="M330 172.7 L334 174 L330 175.3 Z" fill="var(--text)" />
+    </g>
+    <g transform="rotate(-6 300 196)">
+      <rect x="276" y="192" width="46" height="8" rx="2" fill="var(--accent)" />
+      <rect x="270" y="192" width="8" height="8" rx="2" fill="var(--accent-2-soft)" stroke="var(--accent-2)" stroke-width="1.5" />
+      <path d="M322 192 L334 196 L322 200 Z" fill="#f1dcc0" />
+      <path d="M330 194.7 L334 196 L330 197.3 Z" fill="var(--text)" />
+    </g>
+
+    <!-- Kleine Akzente -->
+    <path d="M318 74 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="var(--accent-2)" opacity="0.8" />
+    <circle cx="84" cy="96" r="7" fill="var(--accent)" opacity="0.2" />
+    <circle cx="112" cy="72" r="4" fill="var(--accent-2)" opacity="0.5" />
   {:else if kind === 'group'}
     <!-- Personen -->
     {#each [[110, 'var(--accent)'], [200, 'var(--accent-2)'], [290, 'var(--wheel-4)']] as [x, c]}
@@ -50,23 +65,24 @@
     <path d="M262 62 l6 12 6 -12" fill="var(--accent-2-soft)" stroke="var(--accent-2)" stroke-width="2.5" stroke-linejoin="round" />
     <path d="M252 43 l8 8 16 -16" fill="none" stroke="var(--accent-2)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
   {:else if kind === 'break'}
-    <!-- Fenster, geöffnet -->
+    <!-- Fenster mit geöffnetem Flügel -->
     <rect x="70" y="30" width="170" height="170" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="5" />
     <circle cx="190" cy="78" r="20" fill="var(--accent-2)" />
     <path d="M86 170 q30 -34 64 -10 q28 -30 74 4 v26 h-138 z" fill="var(--accent)" opacity="0.35" />
     <path d="M100 66 q14 -10 28 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
-    <path d="M240 34 l60 24 v130 l-60 12 z" fill="#fff" stroke="var(--accent)" stroke-width="5" stroke-linejoin="round" />
-    <rect x="56" y="200" width="200" height="12" rx="5" fill="var(--accent)" />
-    <!-- Wasserglas -->
-    <path d="M292 152 h40 l-6 58 h-28 z" fill="var(--accent-soft)" stroke="var(--wheel-4)" stroke-width="3.5" stroke-linejoin="round" />
-    <path d="M296 176 h32 l-3 32 h-26 z" fill="var(--wheel-4)" opacity="0.35" />
-    <rect x="318" y="128" width="5" height="50" rx="2" fill="var(--accent-2)" transform="rotate(12 320 150)" />
+    <path d="M240 36 L284 54 V180 L240 196 Z" fill="#fff" stroke="var(--accent)" stroke-width="5" stroke-linejoin="round" />
+    <!-- Fensterbank -->
+    <rect x="56" y="200" width="300" height="12" rx="5" fill="var(--accent)" />
     <!-- Pflanze -->
-    <rect x="96" y="178" width="30" height="24" rx="5" fill="var(--accent-2)" />
-    <path d="M111 178 q-22 -18 -10 -36 q8 16 10 36 q2 -28 18 -34 q4 20 -18 34" fill="var(--accent)" />
-    <!-- Luft -->
-    <path d="M330 70 q14 -8 28 0 t28 0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0.5" />
-    <path d="M318 96 q14 -8 28 0 t28 0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0.35" />
+    <rect x="96" y="176" width="30" height="24" rx="5" fill="var(--accent-2)" />
+    <path d="M111 176 q-22 -18 -10 -36 q8 16 10 36 q2 -28 18 -34 q4 20 -18 34" fill="var(--accent)" />
+    <!-- Wasserglas auf der Fensterbank -->
+    <rect x="324" y="122" width="5" height="54" rx="2" fill="var(--accent-2)" transform="rotate(12 326 150)" />
+    <path d="M300 144 h40 l-6 56 h-28 z" fill="var(--accent-soft)" stroke="var(--wheel-4)" stroke-width="3.5" stroke-linejoin="round" />
+    <path d="M304 166 h32 l-3.5 32 h-25 z" fill="var(--wheel-4)" opacity="0.35" />
+    <!-- frische Luft -->
+    <path d="M300 74 q12 -8 24 0 t24 0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0.5" />
+    <path d="M296 100 q12 -8 24 0 t24 0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0.35" />
   {:else}
     <!-- Rucksack -->
     <rect x="80" y="96" width="110" height="140" rx="30" fill="var(--accent)" />
